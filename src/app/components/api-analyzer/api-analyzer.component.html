@@ -1,0 +1,301 @@
+<div class="container">
+
+<h1>API-A-DTO</h1>
+
+<div class="request-bar">
+
+<select [(ngModel)]="solicitud.metodo">
+<option *ngFor="let metodo of metodos">{{metodo}}</option>
+</select>
+
+<input
+placeholder="https://api.ejemplo.com"
+[(ngModel)]="solicitud.url"
+/>
+
+</div>
+
+<div class="final-url">
+{{ generarUrlFinal() }}
+</div>
+
+<!-- TABS -->
+
+<div class="tabs">
+
+<button
+[class.active]="seccionActiva==='params'"
+(click)="seccionActiva='params'"
+>
+Params
+</button>
+
+<button
+[class.active]="seccionActiva==='headers'"
+(click)="seccionActiva='headers'"
+>
+Headers
+</button>
+
+<button
+*ngIf="mostrarBody()"
+[class.active]="seccionActiva==='body'"
+(click)="seccionActiva='body'"
+>
+Body
+</button>
+
+</div>
+
+
+<!-- PARAMS -->
+
+<div class="card" *ngIf="seccionActiva==='params'">
+
+<div class="card-header">
+<h3>Query Params</h3>
+<button class="add-btn" (click)="agregarParametro()">+ Param</button>
+</div>
+
+<div class="headers-table">
+
+<div class="header-row header-title">
+<div></div>
+<div>KEY</div>
+<div>VALUE</div>
+<div></div>
+</div>
+
+<div
+class="header-row"
+*ngFor="let parametro of parametros; let i=index"
+>
+
+<input type="checkbox" [(ngModel)]="parametro.habilitado">
+
+<input
+placeholder="param"
+[(ngModel)]="parametro.clave"
+>
+
+<input
+placeholder="value"
+[(ngModel)]="parametro.valor"
+>
+
+<button
+class="delete-btn"
+(click)="eliminarParametro(i)"
+>
+✕
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- HEADERS -->
+
+<div class="card" *ngIf="seccionActiva==='headers'">
+
+<div class="card-header">
+<h3>Headers</h3>
+<button class="add-btn" (click)="agregarEncabezado()">+ Header</button>
+</div>
+
+<div class="headers-table">
+
+<div class="header-row header-title">
+<div></div>
+<div>KEY</div>
+<div>VALUE</div>
+<div></div>
+</div>
+
+<div
+class="header-row"
+*ngFor="let header of encabezados; let i=index"
+>
+
+<input type="checkbox" [(ngModel)]="header.habilitado">
+
+<input
+placeholder="header"
+[(ngModel)]="header.clave"
+>
+
+<input
+placeholder="value"
+[(ngModel)]="header.valor"
+>
+
+<button
+class="delete-btn"
+(click)="eliminarEncabezado(i)"
+>
+✕
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- BODY -->
+
+<div class="card" *ngIf="seccionActiva==='body' && mostrarBody()">
+
+<div class="card-header">
+
+<h3>Body</h3>
+
+<div class="body-controls">
+
+<select [(ngModel)]="solicitud.tipoBody">
+<option *ngFor="let tipo of tiposBody">{{tipo}}</option>
+</select>
+
+<button
+*ngIf="solicitud.tipoBody === 'form-data'"
+class="add-btn"
+(click)="agregarFormData()"
+>
++ Field
+</button>
+
+</div>
+
+</div>
+
+
+<!-- JSON EDITOR -->
+
+<textarea
+*ngIf="solicitud.tipoBody === 'JSON'"
+rows="12"
+class="json-editor"
+placeholder='{
+  "nombre": "ejemplo",
+  "edad": 25
+}'
+[(ngModel)]="solicitud.body">
+</textarea>
+
+
+<!-- TEXT EDITOR -->
+
+<textarea
+*ngIf="solicitud.tipoBody === 'TEXT'"
+rows="12"
+class="text-editor"
+placeholder="texto plano..."
+[(ngModel)]="solicitud.body">
+</textarea>
+
+
+<!-- FORM DATA -->
+
+<div *ngIf="solicitud.tipoBody === 'form-data'" class="headers-table">
+
+<div class="form-row header-title">
+<div></div>
+<div>KEY</div>
+<div>TYPE</div>
+<div>VALUE</div>
+<div></div>
+</div>
+
+<div
+class="form-row"
+*ngFor="let campo of formDataParams; let i=index"
+>
+
+<input type="checkbox" [(ngModel)]="campo.habilitado">
+
+<input
+placeholder="field"
+[(ngModel)]="campo.clave"
+>
+
+<select
+[(ngModel)]="campo.tipo"
+(change)="cambiarTipoFormData(i)"
+>
+<option value="text">text</option>
+<option value="file">file</option>
+</select>
+
+<input
+*ngIf="campo.tipo === 'text'"
+[(ngModel)]="campo.valor"
+placeholder="value"
+/>
+
+<input
+*ngIf="campo.tipo === 'file'"
+type="file"
+(change)="seleccionarArchivoFormData($event,i)"
+>
+
+<button
+class="delete-btn"
+(click)="eliminarFormData(i)"
+>
+✕
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- DTO CONFIG -->
+
+<div class="card">
+
+<div class="card-header">
+<h3>DTO Config</h3>
+</div>
+
+<div class="form-grid">
+
+<div>
+<label>Nombre DTO</label>
+<input [(ngModel)]="solicitud.nombreDto">
+</div>
+
+<div>
+<label>Package</label>
+<input [(ngModel)]="solicitud.nombrePaquete">
+</div>
+
+<div>
+<label>Lenguaje</label>
+<select [(ngModel)]="solicitud.lenguaje">
+<option *ngFor="let lenguaje of lenguajes">
+{{lenguaje}}
+</option>
+</select>
+</div>
+
+</div>
+
+</div>
+
+<button
+class="analyze-btn"
+(click)="analizarApi()"
+>
+Analizar API
+</button>
+
+</div>
